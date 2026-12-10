@@ -74,8 +74,36 @@ ul li::before {
   color: white;
   width: 90vw;
 }
+
+.switch{
+    display: flex;
+}
+
+.switch button{
+    font-size: 1.5vw;
+    margin-bottom: 2vh;
+    width: 20vw;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.switch button:hover{
+    background-color: black;
+    color: white;
+}
+
+.switch .home_button{
+    border-radius: 20px 0 0 20px;
+    border-right: 1px solid grey;
+}
+
+.switch .pickup_button{
+    border-radius: 0px 20px 20px 0;
+}
+
 form,
-#localiz_ar {
+.localiz_ar {
   color: white;
   display: flex;
   width: 90vw;
@@ -83,28 +111,28 @@ form,
   flex-direction: column;
 }
 
-#localiz_ar label {
+.localiz_ar label {
   font-size: calc(var(--font-size) * 1.5);
 }
-#localiz_ar select,
-#localiz_ar input:not(.localiz_ar_parent input) {
+.localiz_ar select,
+.localiz_ar input:not(.localiz_ar_parent input) {
   font-size: calc(var(--font-size) * 1);
   margin-bottom: 5vh;
   width: calc(var(--inputs-width) * 4);
   padding: 1vh 0;
 }
 
-#localiz_ar .localiz_ar_parent {
+.localiz_ar .localiz_ar_parent {
   margin-bottom: 5vh;
 }
 
-#localiz_ar .localiz_ar_parent input {
+.localiz_ar .localiz_ar_parent input {
   font-size: calc(var(--font-size) * 1);
   width: calc(var(--inputs-width) * 4);
   padding: 1vh 0;
 }
 
-#localiz_ar label {
+.localiz_ar label {
   color: var(--gold);
   margin-bottom: 1vh;
 }

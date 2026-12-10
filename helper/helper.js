@@ -12,33 +12,8 @@ const localiz_ar = {
             .replace(/__ENIE__/g, "Ñ");
     },
 
-    getWeekVersion() {
-        const now = new Date();
-
-        // Convertir a UTC
-        const date = new Date(Date.UTC(
-            now.getUTCFullYear(),
-            now.getUTCMonth(),
-            now.getUTCDate()
-        ));
-
-        // ISO week: mover al jueves de esta semana
-        const day = date.getUTCDay() || 7; // domingo = 7
-        date.setUTCDate(date.getUTCDate() + 4 - day);
-
-        // Año ISO
-        const year = date.getUTCFullYear();
-
-        // Primer día del año ISO
-        const yearStart = new Date(Date.UTC(year, 0, 1));
-
-        // Calcular semana
-        const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-
-        // Formato 2 dígitos
-        const weekStr = String(week).padStart(2, '0');
-
-        return `${weekStr}-${year}`;
+    getTimeVersion() {
+        return Date.now().toString();
     },
 
     get_matches(value, options, filter) {
@@ -66,10 +41,10 @@ const localiz_ar = {
                 matches = []
 
                 for (const [id, posInString] of ids) {
-                    if(doFilter) {
-                        if(!filter[id]) continue
+                    if (doFilter) {
+                        if (!filter[id]) continue
                     }
-                    matches.push([id,posInString])
+                    matches.push([id, posInString])
                     matchesList[id] = [posInString, posInString]
                 }
             }
@@ -147,7 +122,7 @@ const localiz_ar = {
 
         for (const [id, posInString] of matches) {
 
-            if(count >= max) continue
+            if (count >= max) continue
 
             const firstPos = matchesList[id][0]
             const lastPos = matchesList[id][1]
@@ -196,7 +171,10 @@ const localiz_ar = {
 
     },
 
+    //*START DEFAULT (LOCALIZ.AR CLASSIC)
     async start(config = {}) {
+
+        //*-----------------CREACIÓN DE INPUTS-----------------
 
         const parent = config.parent
 
@@ -423,9 +401,11 @@ const localiz_ar = {
 
         }
 
-        const currentWeek = localiz_ar.getWeekVersion()
+        //*-----------------FETCH DE PROVINCIAS-----------------
 
-        const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentWeek=" + currentWeek)
+        const currentTime = localiz_ar.getTimeVersion()
+
+        const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
         const { v } = await manifest.json()
 
         const base_url = `https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db@${v}/dataset/`
@@ -436,8 +416,8 @@ const localiz_ar = {
         prov.select.innerHTML = `<option value='null'>${config.placeholders?.provs || "Elija su provincia"}</option>`
 
         for (const [provID, provName] of provs) {
-            if(config.filter?.provs) {
-                if(!config.filter.provs[provID]) continue
+            if (config.filter?.provs) {
+                if (!config.filter.provs[provID]) continue
             }
             const option = document.createElement("option")
             option.value = provID
@@ -453,6 +433,7 @@ const localiz_ar = {
             prov.select.classList.remove("localiz_ar_error")
             select_value = this.value
 
+            //*-----------------CUANDO EL USER NO SELECCIONA NINGUNA PROV-----------------
             if (select_value === "null") {
 
                 if (!config.exclude?.cities) {
@@ -495,11 +476,11 @@ const localiz_ar = {
                 city.input.readOnly = true
                 city.input.value = "Cargando..."
 
-                if(select_value === "3082668") {
+                if (select_value === "3082668") {
                     city.label.textContent = config.labels?.caba || "Barrio:"
                     city.input.placeholder = config.placeholders?.caba || ""
                 }
-                else{
+                else {
                     city.label.textContent = config.labels?.cities || "Ciudad:"
                     city.input.placeholder = config.placeholders?.cities || ""
                 }
@@ -537,10 +518,13 @@ const localiz_ar = {
 
         })
 
+        //*-----------------CUANDO EL USER SELECCIONA UNA PROV-----------------
+
         let streets_options
         let streets_matches = []
         let streets_matchesList = {}
 
+        //*-----------------EVENTOS DEL INPUT DE CIUDADES-----------------
         if (!config.exclude?.cities) {
 
             let cities_matches = []
@@ -627,6 +611,7 @@ const localiz_ar = {
 
         }
 
+        //*-----------------EVENTOS DEL INPUT DE CALLES-----------------
         if (!config.exclude?.streets && !config.exclude?.cities) {
 
             street.input.oninput = ev => {
@@ -696,6 +681,8 @@ const localiz_ar = {
             }
 
         }
+
+        //*-----------------EVENTOS DEL INPUT DE NUMERO DE CALLE-----------------
 
         if (!config.exclude?.number && !config.exclude?.streets && !config.exclude?.cities) {
 
@@ -817,6 +804,384 @@ const localiz_ar = {
             street_id,
             number,
             floor
+        }
+
+    },
+
+    async startPickup(config = {}) {
+
+        const exclude = config.exclude
+
+        //*------------CREACIÓN DE LOS INPUTS------------------------
+
+        const parent = config.parent
+
+        if (!(config.parent instanceof Node) && !config.avoid_parent) {
+            throw new Error("localiz_ar must receive a parent as a property of the config object.")
+        }
+
+        //---------------------PROVINCIAS--------------------------
+
+        let element
+
+        if (config.inputs?.provs instanceof Node) {
+            if (config.inputs.provs.tagName.toLowerCase() === "select") {
+                element = config.inputs.provs
+            }
+        }
+
+        const prov = {
+            select: element || document.createElement("select"),
+            label: document.createElement("label"),
+            loading_option: document.createElement("option")
+        }
+        let city = {}
+        let point = {}
+
+        prov.select.className = "localiz_ar_provs localiz_ar_loading"
+        prov.select.id = "localiz_ar_provs"
+
+        prov.loading_option.textContent = "Cargando..."
+        prov.select.appendChild(prov.loading_option)
+
+        prov.label.textContent = config.labels?.provs || "Provincia:"
+        prov.label.setAttribute("for", prov.select.id)
+
+        if (!element) {
+            if (!parent) {
+                throw new Error("localiz.ar must receive either a prov input or a form parent")
+            }
+            parent.appendChild(prov.label)
+            parent.appendChild(prov.select)
+        }
+
+
+        //-------------------------CIUDADES----------------------------------
+        if (!exclude?.cities) {
+
+            let element
+
+            if (config.inputs?.cities instanceof Node) {
+                if (config.inputs.cities.tagName.toLowerCase() === "input") {
+                    element = config.inputs.cities
+                }
+            }
+
+            city = {
+                parent: element?.parentNode || document.createElement("div"),
+                input: element || document.createElement("input"),
+                label: document.createElement("label"),
+                dropdown: document.createElement("div")
+            }
+
+            city.input.placeholder = config.placeholders?.cities || ""
+
+            city.input.type = "text"
+
+            city.parent.className = "localiz_ar_parent"
+            city.input.className = "localiz_ar_cities localiz_ar_forbidden"
+            city.dropdown.className = "localiz_ar_dropdown"
+
+            city.input.readOnly = true
+            city.input.id = "localiz_ar_cities"
+            city.input.value = ""
+
+            city.label.textContent = config.labels?.cities || "Ciudad:"
+            city.label.setAttribute("for", city.input.id)
+
+            city.parent.appendChild(city.dropdown)
+
+            if (!element) {
+                if (!parent) {
+                    throw new Error("localiz.ar must receive either a city input or a form parent")
+                }
+                parent.appendChild(city.label)
+                city.parent.appendChild(city.input)
+                parent.appendChild(city.parent)
+            }
+
+            //------------------------PUNTOS DE ENTREGA--------------------------
+            if (!exclude?.points) {
+                let element
+
+                if (config.inputs?.points instanceof Node) {
+                    if (config.inputs.points.tagName.toLowerCase() === "select") {
+                        element = config.inputs.points
+                    }
+                }
+
+                point = {
+                    select: element || document.createElement("select"),
+                    label: document.createElement("label"),
+                    loading_option: document.createElement("option")
+                }
+
+                point.select.className = "localiz_ar_points localiz_ar_forbidden"
+                point.select.id = "localiz_ar_points"
+
+                point.loading_option.textContent = ""
+                point.select.appendChild(point.loading_option)
+
+                point.label.textContent = config.labels?.points || "Punto de entrega:"
+                point.label.setAttribute("for", point.select.id)
+
+                if (!element) {
+                    if (!parent) {
+                        throw new Error("localiz.ar must receive either a point input or a form parent")
+                    }
+                    parent.appendChild(point.label)
+                    parent.appendChild(point.select)
+                }
+            }
+
+        }
+
+        let license
+
+        if (!exclude?.license) {
+
+            license = document.createElement("p")
+            license.innerHTML = `Data © OpenStreetMap contributors (<a href="https://opendatacommons.org/licenses/odbl/1.0/">ODbL</a>) and Servicio GeoRef – Instituto Geográfico Nacional (Argentina), modified (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).`
+            parent.appendChild(license)
+
+        }
+
+        //*------------FETCH PROVINCIAS------------------------
+
+        const currentTime = localiz_ar.getTimeVersion()
+
+        const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
+        const { v } = await manifest.json()
+
+        const base_url = `https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db@${v}/dataset/`
+
+        const req2 = await fetch(base_url + "provincias.json")
+        const provs = await req2.json()
+
+        prov.select.innerHTML = `<option value='null'>${config.placeholders?.provs || "Elija su provincia"}</option>`
+
+        for (const [provID, provName] of provs) {
+            if (config.filter?.provs) {
+                if (!config.filter.provs[provID]) continue
+            }
+            const option = document.createElement("option")
+            option.value = provID
+            option.textContent = provName
+            prov.select.appendChild(option)
+        }
+
+        let select_value
+        let cities_options
+        let points_options
+
+        prov.select.addEventListener("change", async function () {
+
+            prov.select.classList.remove("localiz_ar_error")
+            select_value = this.value
+
+            //*------------CUANDO NO SE SELECCIONA NINGUNA PROV------------------------
+            if (select_value === "null") {
+
+                if (!exclude?.cities) {
+
+                    city.input.className = "localiz_ar_cities localiz_ar_forbidden"
+                    city.input.readOnly = true
+                    city.input.value = ""
+
+                    if (!exclude?.points) {
+                        point.select.className = "localiz_ar_points localiz_ar_forbidden"
+                        point.select.readOnly = true
+                        point.select.selectedIndex = 0
+                        point.loading_option.textContent = ""
+                    }
+                }
+
+                return
+            }
+
+            //*------------ESTILOS SI SE SELECCIONA UNA PROV------------------------
+            if (!exclude?.cities) {
+
+                city.input.className = "localiz_ar_cities localiz_ar_loading"
+                city.input.readOnly = true
+                city.input.value = "Cargando..."
+
+                if (select_value === "3082668") {
+                    city.label.textContent = config.labels?.caba || "Barrio:"
+                    city.input.placeholder = config.placeholders?.caba || ""
+                }
+                else {
+                    city.label.textContent = config.labels?.cities || "Ciudad:"
+                    city.input.placeholder = config.placeholders?.cities || ""
+                }
+
+                if (!exclude?.points) {
+                    point.select.className = "localiz_ar_points localiz_ar_forbidden"
+                    point.select.readOnly = true
+                    point.select.selectedIndex = 0
+                    point.loading_option.textContent = ""
+                }
+
+
+                //*------------FETCH SI SE SELECCIONA UNA PROV------------------------
+
+                const req = await fetch(base_url + select_value + "/ciudades.json")
+                cities_options = await req.json()
+
+                if (!exclude?.points) {
+                    const req = await fetch(base_url + select_value + "/correo_ciudades.json")
+                    cities_options = await req.json()
+
+                    const req2 = await fetch(base_url + select_value + "/correo_sucursales.json")
+                    points_options = await req2.json()
+                }
+
+                city.input.className = "localiz_ar_cities"
+                city.input.readOnly = false
+                city.input.value = ""
+
+            }
+
+        })
+
+        //*------------EVENTOS DEL INPUT DE CIUDADES------------------------
+        if (!exclude?.cities) {
+
+            let cities_matches = []
+            let cities_matchesList = {}
+
+            city.input.oninput = ev => {
+
+                city.input.classList.remove("localiz_ar_error")
+
+                if (city.input.value.trim() === "") {
+                    cities_matches = []
+                    cities_matchesList = {}
+                    city.dropdown.innerHTML = ""
+                    return
+                }
+
+                [cities_matches, cities_matchesList] = localiz_ar.get_matches(
+                    city.input.value,
+                    cities_options,
+                    config.filter?.cities?.[select_value]
+                )
+
+                localiz_ar.show_matches(
+                    cities_matches,
+                    cities_matchesList,
+                    city.input,
+                    city.dropdown,
+                    cities_options,
+                    config.max
+                )
+            }
+
+            if (!exclude?.points) {
+                city.input.onblur = async ev => {
+
+                    //*------------SI EL USUARIO CLICKEÓ AFUERA PERO HUBO UN MATCH------------------------
+                    if (cities_matches.length > 0) {
+
+                        if (!localiz_ar.localiz_ar_cities_focus) {
+                            city.input.value = cities_options["_" + cities_matches[0][0]]
+                            city.input.setAttribute("_id", cities_matches[0][0])
+                            city.dropdown.innerHTML = ""
+                        }
+
+                        const id = city.input.getAttribute("_id")
+
+                        point.select.className = "localiz_ar_points localiz_ar_forbidden"
+                        point.select.selectedIndex = 0
+                        point.loading_option.textContent = "Cargando..."
+
+                        point.select.readOnly = false
+                        point.select.innerHTML = `<option value='null'>${config.placeholders?.points || "Elija su punto"}</option>`
+
+                        for (const [pointName, pointDir] of points_options[id]) {
+                            if (config.filter?.points) {
+                                if (!config.filter.points[pointName]) continue
+                            }
+                            const option = document.createElement("option")
+                            option.value = pointName
+                            option.textContent = `${pointName} (${pointDir})`
+                            point.select.appendChild(option)
+                        }
+
+                        point.select.className = "localiz_ar_points"
+
+                    } else {
+
+                        city.input.removeAttribute("_id")
+                        city.dropdown.innerHTML = ""
+
+                        point.select.className = "localiz_ar_points localiz_ar_forbidden"
+                        point.select.readOnly = true
+                        point.select.innerHTML = ""
+                        point.select.appendChild(point.loading_option)
+                    }
+                }
+            }
+
+        }
+
+        if (!exclude?.points) {
+            point.select.addEventListener("change", async function () {
+                point.select.classList.remove("localiz_ar_error")
+            })
+        }
+
+        return {
+            prov,
+            city,
+            point
+        }
+
+    },
+
+    validatePickup(data = {}) {
+
+        if (!data.prov) {
+            throw new Error("localiz.ar: missing necessary data to validate the form.")
+        }
+
+        const prov_id = parseInt(
+            data.prov.select.options[data.prov.select.selectedIndex].value
+        )
+
+        if (isNaN(prov_id)) {
+            data.prov.select.classList.add("localiz_ar_error")
+            throw new Error("No se ha especificado una provincia.")
+        }
+
+        let city_id
+
+        if (data.city?.input) {
+
+            city_id = parseInt(data.city.input.getAttribute("_id"))
+
+            if (isNaN(city_id)) {
+                data.city.input.classList.add("localiz_ar_error")
+                throw new Error("No se ha especificado una ciudad.")
+            }
+
+        }
+
+        let point_name
+
+        if (data.point?.select) {
+            point_name = data.point.select.options[data.point.select.selectedIndex].value
+
+            if (point_name === "null") {
+                data.point.select.classList.add("localiz_ar_error")
+                throw new Error("No se ha especificado una sucursal.")
+            }
+        }
+
+        return {
+            prov_id,
+            city_id,
+            point_name,
         }
 
     }

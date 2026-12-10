@@ -72,16 +72,25 @@
 
         <h3>DEMO:</h3>
       </section>
-      <p></p>
       <form>
-        <div id="localiz_ar"></div>
+        <div class="switch">
+          <button id="home_button" class="home_button">Domicilio</button>
+          <button id="pickup_button" class="pickup_button">Punto de entrega</button>
+        </div>
+        <div class="localiz_ar" id="localiz_ar_home"></div>
+        <div class="localiz_ar" id="localiz_ar_pickup"></div>
         <input type="submit" id="submit" />
       </form>
       <pre class="result" id="result">
         <code class="language-js">//RESULTADO</code>
       </pre>
 
-      <div class="button-icon" onclick="window.open('https://github.com/santiagomirantes/localiz.ar', 'blank')">
+      <div
+        class="button-icon"
+        onclick="
+          window.open('https://github.com/santiagomirantes/localiz.ar', 'blank')
+        "
+      >
         <div class="icon">
           <svg viewBox="0 0 24 24">
             <path

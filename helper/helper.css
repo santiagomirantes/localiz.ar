@@ -13,7 +13,6 @@ body{
     height: 100%;
 }
 
-
 .localiz_ar_dropdown{
     position:absolute;
     display: inline-block;
@@ -61,4 +60,9 @@ body{
 
 .localiz_ar_error{
     border: 2px solid red;
+}
+
+.localiz_ar_provs option, .localiz_ar_points option{
+    width: 100%;
+    text-overflow: ellipsis;
 }
