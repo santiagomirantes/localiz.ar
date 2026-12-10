@@ -20,11 +20,13 @@ pickup_button.onclick = ev => {
 
 async function start() {
     const data1 = await localiz_ar.start({
-        parent: home_container
+        parent: home_container,
+        version:"5.0.3"
     })
 
     const data2 = await localiz_ar.startPickup({
-        parent: pickup_container
+        parent: pickup_container,
+        version:"5.0.3"
     })
 
     pickup_container.style.display = "none"

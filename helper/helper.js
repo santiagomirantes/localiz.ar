@@ -405,8 +405,23 @@ const localiz_ar = {
 
         const currentTime = localiz_ar.getTimeVersion()
 
-        const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
-        const { v } = await manifest.json()
+        let v
+
+        if (typeof config.version === "string") {
+            const versionRegex = /^\d+\.\d+\.\d+$/;
+
+            if (!versionRegex.test(config.version)) {
+                const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
+                v = (await manifest.json()).v
+            }
+            else {
+                v = config.version
+            }
+        }
+        else {
+            const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
+            v = (await manifest.json()).v
+        }
 
         const base_url = `https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db@${v}/dataset/`
 
@@ -950,8 +965,23 @@ const localiz_ar = {
 
         const currentTime = localiz_ar.getTimeVersion()
 
-        const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
-        const { v } = await manifest.json()
+        let v
+
+        if (typeof config.version === "string") {
+            const versionRegex = /^\d+\.\d+\.\d+$/;
+
+            if (!versionRegex.test(config.version)) {
+                const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
+                v = (await manifest.json()).v
+            }
+            else {
+                v = config.version
+            }
+        }
+        else {
+            const manifest = await fetch("https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db/manifest.json?currentTime=" + currentTime)
+            v = (await manifest.json()).v
+        }
 
         const base_url = `https://cdn.jsdelivr.net/gh/santiagomirantes/localiz.ar-db@${v}/dataset/`
 
