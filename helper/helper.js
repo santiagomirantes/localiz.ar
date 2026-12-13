@@ -481,6 +481,10 @@ const localiz_ar = {
 
                 }
 
+                if (typeof config.onDeselect?.provs === "function") {
+                    config.onDeselect.provs()
+                }
+
                 return
             }
 
@@ -528,6 +532,10 @@ const localiz_ar = {
                 city.input.className = "localiz_ar_cities"
                 city.input.readOnly = false
                 city.input.value = ""
+
+                if (typeof config.onSelect?.provs === "function") {
+                    config.onSelect.provs(select_value, prov.select.options[prov.select.selectedIndex].textContent)
+                }
 
             }
 
@@ -596,6 +604,10 @@ const localiz_ar = {
                         street.input.value = ""
                         street.input.readOnly = false
 
+                        if (typeof config.onSelect?.cities === "function") {
+                            config.onSelect.cities(id, city.input.value)
+                        }
+
                     } else {
 
                         city.input.removeAttribute("_id")
@@ -617,6 +629,10 @@ const localiz_ar = {
                                 floor.input.className = "localiz_ar_floor localiz_ar_forbidden"
                             }
 
+                        }
+
+                        if (typeof config.onDeselect?.cities === "function") {
+                            config.onDeselect.cities()
                         }
 
                     }
@@ -673,6 +689,10 @@ const localiz_ar = {
                         }
                     }
 
+                    if (typeof config.onSelect?.streets === "function") {
+                        config.onSelect.streets(streets_matches[0][0], street.input.value)
+                    }
+
                 } else {
 
                     street.input.removeAttribute("_id")
@@ -690,6 +710,10 @@ const localiz_ar = {
                             floor.input.className = "localiz_ar_floor localiz_ar_forbidden"
                         }
 
+                    }
+
+                    if (typeof config.onDeselect?.streets === "function") {
+                        config.onDeselect.streets()
                     }
 
                 }
@@ -727,6 +751,10 @@ const localiz_ar = {
                         floor.input.className = "localiz_ar_floor"
                     }
 
+                    if (typeof config.onSelect?.number === "function") {
+                        config.onSelect.number(parseInt(number_value))
+                    }
+
                 }
 
                 if (number_value.length === 0) {
@@ -735,6 +763,26 @@ const localiz_ar = {
                         floor.input.readOnly = true
                         floor.input.value = ""
                         floor.input.className = "localiz_ar_floor localiz_ar_forbidden"
+                    }
+
+                    if (typeof config.onDeselect?.number === "function") {
+                        config.onDeselect.number()
+                    }
+
+                }
+            }
+        }
+
+        if (!config.exclude?.floor && !config.exclude?.number && !config.exclude?.streets && !config.exclude?.cities) {
+            floor.input.onblur = () => {
+                if (floor.input.value.length > 0) {
+                    if (typeof config.onSelect?.floor === "function") {
+                        config.onSelect.floor(floor.input.value)
+                    }
+                }
+                else {
+                    if (typeof config.onDeselect?.floor === "function") {
+                        config.onDeselect.floor()
                     }
 
                 }
@@ -1026,6 +1074,10 @@ const localiz_ar = {
                     }
                 }
 
+                if (typeof config.onDeselect?.provs === "function") {
+                    config.onDeselect.provs()
+                }
+
                 return
             }
 
@@ -1070,6 +1122,10 @@ const localiz_ar = {
                 city.input.readOnly = false
                 city.input.value = ""
 
+                if (typeof config.onSelect?.provs === "function") {
+                    config.onSelect.provs(select_value, prov.select.options[prov.select.selectedIndex].textContent)
+                }
+
             }
 
         })
@@ -1107,7 +1163,7 @@ const localiz_ar = {
                 )
             }
 
-            if (!exclude?.points) {
+            if (!exclude?.cities) {
                 city.input.onblur = async ev => {
 
                     //*------------SI EL USUARIO CLICKEÓ AFUERA PERO HUBO UN MATCH------------------------
@@ -1121,34 +1177,48 @@ const localiz_ar = {
 
                         const id = city.input.getAttribute("_id")
 
-                        point.select.className = "localiz_ar_points localiz_ar_forbidden"
-                        point.select.selectedIndex = 0
-                        point.loading_option.textContent = "Cargando..."
+                        if (!exclude?.points) {
 
-                        point.select.readOnly = false
-                        point.select.innerHTML = `<option value='null'>${config.placeholders?.points || "Elija su punto"}</option>`
+                            point.select.className = "localiz_ar_points localiz_ar_forbidden"
+                            point.select.selectedIndex = 0
+                            point.loading_option.textContent = "Cargando..."
 
-                        for (const [pointName, pointDir] of points_options[id]) {
-                            if (config.filter?.points) {
-                                if (!config.filter.points[pointName]) continue
+                            point.select.readOnly = false
+                            point.select.innerHTML = `<option value='null'>${config.placeholders?.points || "Elija su punto"}</option>`
+
+                            for (const [pointName, pointDir] of points_options[id]) {
+                                if (config.filter?.points) {
+                                    if (!config.filter.points[pointName]) continue
+                                }
+                                const option = document.createElement("option")
+                                option.value = pointName
+                                option.textContent = `${pointName} (${pointDir})`
+                                point.select.appendChild(option)
                             }
-                            const option = document.createElement("option")
-                            option.value = pointName
-                            option.textContent = `${pointName} (${pointDir})`
-                            point.select.appendChild(option)
+
+                            point.select.className = "localiz_ar_points"
+
                         }
 
-                        point.select.className = "localiz_ar_points"
+                        if (typeof config.onSelect?.cities === "function") {
+                            config.onSelect.cities(id, city.input.value)
+                        }
 
                     } else {
 
                         city.input.removeAttribute("_id")
                         city.dropdown.innerHTML = ""
 
-                        point.select.className = "localiz_ar_points localiz_ar_forbidden"
-                        point.select.readOnly = true
-                        point.select.innerHTML = ""
-                        point.select.appendChild(point.loading_option)
+                        if (!exclude?.points) {
+                            point.select.className = "localiz_ar_points localiz_ar_forbidden"
+                            point.select.readOnly = true
+                            point.select.innerHTML = ""
+                            point.select.appendChild(point.loading_option)
+                        }
+
+                        if (typeof config.onDeselect?.cities === "function") {
+                            config.onDeselect.cities()
+                        }
                     }
                 }
             }
@@ -1158,6 +1228,18 @@ const localiz_ar = {
         if (!exclude?.points) {
             point.select.addEventListener("change", async function () {
                 point.select.classList.remove("localiz_ar_error")
+                const point_name = this.value
+
+                if(point_name === "null") {
+                    if (typeof config.onDeselect?.points === "function") {
+                        config.onDeselect.points()
+                    }
+                }
+                else{
+                    if (typeof config.onSelect?.points === "function") {
+                        config.onSelect.points(point_name, point.select.options[point.select.selectedIndex].textContent)
+                    } 
+                }
             })
         }
 

@@ -62,11 +62,14 @@ El método `localiz_ar.start()` recibe como único párametro un objeto `config`
 | `parent`       | `Node` (default = `null`)     | el elemento padre del formulario, donde se van a crear los inputs automáticos. Obligatorio a menos que `avoid_parent` sea `true`                               |
 | `avoid_parent` | `Boolean` (default = `false`) | si es `true`, evita que la propiedad `parent` sea necesaria (tener en cuenta que si `parent` es `null` todos los inputs deben ser creados y dados manualmente) |
 | `max`          | `Number` (default = `5`)      | Indicá la cantidad máxima de resultados a mostrar en los inputs de Ciudades (`cities`) y Calles (`streets`)                                                    |
+| `version`          | `String` (default = `null`)    | Indicá la versión de la base de datos de localiz.ar a usar                                                  |
 | `filter` | [Objeto de filtro](https://santiagomirantes.github.io/localiz.ar-db/filter/filter.html) | Permite filtrar las provincias, ciudades y calles que aparecen disponibles en el formulario |
 | `exclude` | [Objeto de inputs](#objeto-de-inputs) (default = `null`) | define los inputs que se tienen que excluir en la verificación. La verificación es en cascada según especificidad. Es decir, por ejemplo, si se excluye el campo de 'Calles' (`streets`), el formulario tampoco incluirá los campos de 'Número de calle' (`number`) y 'Piso' (`floor`) |
 | `inputs` | [Objeto de inputs](#objeto-de-inputs) (default = `null`) | permite dar inputs ya presentes en el documento para que tomen el rol de un campo y así evitar que se generen automáticamente. Los inputs de los campos 'Ciudades' (`cities`) y 'Calles' (`streets`) deben estar encapsulados en un `div` para que la lista de resultados de busqueda (el `dropdown`) se pueda añadir al padre. |
 | `labels` | [Objeto de inputs](#objeto-de-inputs) (default = `null`) | permite definir los [labels](https://developer.mozilla.org/es/docs/Web/HTML/Reference/Elements/label) atribuidos a cada input. |
 | `placeholders` | [Objeto de inputs](#objeto-de-inputs) (default = `null`) | permite definir los [placeholders](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/placeholder) atribuidos a cada input. |
+| `onSelect` | [Objeto de inputs](#objeto-de-inputs) (default = `null`) | permite definir los eventos que se van a ejecutar cuando el usuario seleccione una opción valida dentro de un determinado input. |
+| `onDeselect` | [Objeto de inputs](#objeto-de-inputs) (default = `null`) | permite definir los eventos que se van a ejecutar cuando el usuario seleccione una opción invalida o borre su selección dentro de un determinado input. **IMPORTANTE:** estos eventos NO se ejecutan cuando el valor de un input se borra por un cambio en el valor de un "input padre" (ejemplo: cuando el campo de 'Calles' (`streets`) se borra por un cambio en el campo de 'Ciudades' (`cities`)) |
 
 ### OBJETO DE INPUTS
 
@@ -87,6 +90,7 @@ El valor de los campos depende de que se quiere configurar:
 - `exclude`: cada campo deberá tener un `Booleano` donde `true` indica que se tiene que excluir.
 - `inputs`: cada campo deberá tener un `Nodo` correspondiente al elemento que se quiere vincular con la librería (o de lo contrario un valor nulo).
 - `labels` y `placeholders`: cada campo deberá tener un `String`. Se agrega un campo adicional llamado `caba` que representa al input de Calles (`streets`) cuando se selecciona la `Ciudad Autonóma de Buenos Aires`, ya que ahí toma una jurisdicción barrial.
+- `onSelect` y `onDeselect`: cada campo deberá tener una `Función` cuyos parametros sean `input_id` y `input_value` (o solo `input_value` para los campos de 'Numero' (`number`) y 'Piso' (`floor`) )
 
 > **IMPORTANTE:** el objeto de inputs puede recibir un campo adicional `license` al configurar la propiedad `exclude`. Esto permite excluir el texto de la licencia generado automáticamente al final del formulario. **ESTO SOLO SE DEBE EXCLUIR SI EL MISMO TEXTO ESTÁ PRESENTE DE FORMA CLARAMENTE VISIBLE EN OTRA PARTE DEL DOCUMENTO**.
 
