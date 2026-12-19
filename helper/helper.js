@@ -4,7 +4,7 @@ const localiz_ar = {
 
     removeTicks(str) {
         return str
-            .replace(/ñ/g, "__enie__")
+            ?.replace(/ñ/g, "__enie__")
             .replace(/Ñ/g, "__ENIE__")
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
@@ -28,6 +28,10 @@ const localiz_ar = {
         for (let pos in value) {
             const char = value[pos].toLowerCase()
             const formattedChar = localiz_ar.removeTicks(char)
+            if(!char) {
+                word = ""
+                continue
+            }
             if (char === " ") {
                 word = ""
                 continue
